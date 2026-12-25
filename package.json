@@ -1,0 +1,10 @@
+{
+  "name": "doi-soat",
+  "version": "1.0.0",
+  "description": "So sao kê ngân hàng với danh sách đơn hàng ngay trên máy: khoản nào của đơn nào, đơn nào chưa có tiền, vì sao.",
+  "license": "MIT",
+  "author": "HieuDev9999",
+  "private": true,
+  "scripts": { "test": "node --test", "build": "node build.mjs" },
+  "devDependencies": { "jsdom": "^31.3.0" }
+}

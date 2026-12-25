@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đối soát: so sao kê ngân hàng với đơn hàng</title>
+<meta name="description" content="So sao kê ngân hàng với danh sách đơn hàng ngay trên máy bạn: đơn nào đã có tiền, đơn nào chưa, khoản nào chưa rõ của ai, kèm lý do từng cặp.">
+<meta name="theme-color" content="#F1F5F8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-width='4' stroke-linecap='round'%3E%3Crect width='32' height='32' rx='7' fill='%23fff' stroke='none'/%3E%3Cpath d='M4 10c7 0 7 12 13 12' stroke='%230E6B6B'/%3E%3Cpath d='M28 10c-7 0-7 12-13 12' stroke='%23A8323E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Tới bảng đối soát</a>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round"><path class="s-bank" d="M2 5C12 5 12 14 17 14c3 0 3-3.4 5-3.4S24 14 27 14"/><path class="s-order" d="M42 5C32 5 32 14 27 14c-3 0-3 3.4-5 3.4S20 14 17 14"/><path class="s-knot" d="M22 17.4V25"/></svg>
+    <h1>Đối soát</h1><p>So sao kê ngân hàng với danh sách đơn hàng, ngay trên máy bạn</p>
+  </div>
+  <nav class="tools" aria-label="Công cụ">
+    <button class="btn line" id="b-open" type="button"><svg class="ic"><use href="#i-file"/></svg><span>Mở file</span></button>
+    <button class="btn line" id="b-remind" type="button" disabled><svg class="ic"><use href="#i-chat"/></svg><span>Nhắc khách</span></button>
+    <button class="btn line" id="b-export" type="button" disabled><svg class="ic"><use href="#i-down"/></svg><span>Xuất kết quả</span></button>
+    <button class="btn line" id="b-save" type="button"><svg class="ic"><use href="#i-save"/></svg><span>Lưu</span></button>
+  </nav>
+</header>
+
+<div class="notice" id="sample-note"><p><b>Đây là dữ liệu mẫu.</b> Mọi tên, số điện thoại và giao dịch đều bịa.</p><button class="link" id="b-start" type="button">Xóa mẫu, dùng file của bạn</button></div>
+<div class="notice" id="saved-note" hidden><p id="saved-text"></p><button class="link" id="b-resume" type="button">Mở lại</button><button class="link quiet" id="b-forget" type="button">Xóa bản đã lưu</button></div>
+
+<main id="main">
+  <section id="v-loom" aria-label="Bảng đối soát">
+    <div class="beam" id="beam">
+      <div class="side bank"><h2 id="l-tx">Tiền vào trên sao kê</h2><p class="fig" id="f-tx">0 đ</p><p class="eq" id="e-tx"></p></div>
+      <div class="mid" id="mid">
+        <button class="go" id="b-run" type="button"><span class="go-t">Đối soát</span></button>
+        <p class="runnote" id="runnote">Ghép từng khoản tiền vào với đúng đơn, kèm lý do</p>
+        <div class="miss" id="miss" hidden><h2>Đơn còn thiếu tiền</h2><p class="fig big" id="f-miss">0 đ</p><p class="wait" id="m-wait"></p><button class="link quiet" id="b-reset" type="button">Tháo ra để ghép lại</button></div>
+      </div>
+      <div class="side order"><h2 id="l-or">Tổng tiền các đơn</h2><p class="fig" id="f-or">0 đ</p><p class="eq" id="e-or"></p></div>
+    </div>
+    <div class="bar" id="bar">
+      <div class="tabs" id="tabs" role="group" aria-label="Lọc kết quả"></div>
+      <label class="find"><svg class="ic" aria-hidden="true"><use href="#i-find"/></svg><span class="vh">Tìm mã đơn, tên, số tiền hoặc nội dung</span><input id="q" type="search" placeholder="Tìm mã, tên, số tiền" autocomplete="off"></label>
+    </div>
+    <div class="loom" id="loom"><div class="sheet bank" aria-hidden="true"></div><div class="sheet order" aria-hidden="true"></div><svg id="threads" aria-hidden="true"></svg><div id="rows"></div></div>
+    <div id="tickets" hidden></div>
+    <p class="none" id="none" hidden></p>
+    <p class="foot" id="limits">Công cụ chỉ biết những gì có trên sao kê. Tiền có thật sự vào tài khoản hay không, bạn kiểm trong ứng dụng ngân hàng. Đây không phải phần mềm kế toán.</p>
+  </section>
+
+  <section id="v-in" hidden aria-labelledby="in-h">
+    <div class="in-head"><div><h2 id="in-h">Đưa hai bảng vào</h2><p>File được đọc ngay trên máy này, không gửi đi đâu và không tự lưu lại.</p></div><button class="btn line" id="b-back" type="button">Quay lại</button></div>
+    <div class="ins"><div class="in bank" id="in-tx"></div><div class="in order" id="in-or"></div></div>
+    <div class="in-go"><p id="in-msg" aria-live="polite"></p><button class="btn main" id="b-weave" type="button" disabled>Đối soát hai bảng này</button></div>
+  </section>
+</main>
+
+<div class="runbar" id="runbar"><button class="go" id="b-run2" type="button"><span class="go-t">Đối soát</span></button></div>
+<section class="dock" id="dock" hidden aria-label="Chi tiết cặp đang chọn"></section>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<p class="vh" id="say" aria-live="polite"></p>
+
+<dialog id="d-export" aria-labelledby="dx-h"><div class="dl"><div class="dl-h"><h2 id="dx-h">Xuất kết quả</h2><button class="x" data-close type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <p>Một bảng gồm mọi khoản và mọi đơn, có cột kết quả, lý do, chênh lệch và số dòng ở file gốc. Cộng cột Tiền vào sẽ ra đúng tổng trên sao kê.</p><p id="dx-sum" class="mono"></p>
+  <div class="acts"><button class="btn main" id="x-xlsx" type="button">Tải file Excel (.xlsx)</button><button class="btn line" id="x-csv" type="button">Tải file CSV</button></div></div></dialog>
+
+<dialog id="d-remind" aria-labelledby="dr-h"><div class="dl"><div class="dl-h"><h2 id="dr-h">Nhắc khách chưa chuyển</h2><button class="x" data-close type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <label for="tpl">Mẫu tin nhắn</label><textarea id="tpl" rows="4"></textarea><p class="hint">Các chữ {ten} {ma} {ngay} {tien} được thay theo từng đơn. Xem lại nhóm “Cần xem lại” trước khi nhắc, tránh nhắc nhầm người đã chuyển.</p>
+  <ul id="owe"></ul></div></dialog>
+
+<dialog id="d-save" aria-labelledby="ds-h"><div class="dl"><div class="dl-h"><h2 id="ds-h">Lưu và sao lưu</h2><button class="x" data-close type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <p>Sao kê là dữ liệu nhạy cảm nên công cụ không tự lưu. Chỉ khi bạn bấm một trong các nút dưới đây thì dữ liệu mới được giữ lại.</p>
+  <div class="saves"><div><h3>Trên trình duyệt này</h3><p>Lần sau mở trang sẽ có nút Mở lại. Ai dùng chung máy cũng có thể xem.</p><div class="acts"><button class="btn main" id="s-local" type="button">Lưu trên máy này</button><button class="btn line" id="s-wipe" type="button">Xóa bản đã lưu</button></div></div>
+  <div><h3>Thành file riêng</h3><p>Một file .json chứa toàn bộ sao kê, đơn và kết quả. Cất ở nơi an toàn.</p><div class="acts"><button class="btn line" id="s-down" type="button">Sao lưu ra file</button><label class="btn line filebtn" for="s-up">Khôi phục từ file</label><input class="vh" type="file" id="s-up" accept=".json,application/json"></div></div></div>
+  <p class="err" id="s-err" role="alert"></p></div></dialog>
+
+<dialog id="d-copy" aria-labelledby="dc-h"><div class="dl"><div class="dl-h"><h2 id="dc-h">Chép tay giúp nhé</h2><button class="x" data-close type="button" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div><p>Trình duyệt không cho chép tự động. Chữ dưới đây đã được chọn sẵn, bạn nhấn Ctrl+C hoặc giữ để chép.</p><textarea id="copytext" rows="6" readonly aria-label="Nội dung cần chép"></textarea></div></dialog>
+
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+  <symbol id="i-file" viewBox="0 0 20 20"><path d="M11.5 2.5h-6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V6.500zM11.500 2.500v4h4M7.500 11h5M7.500 14h3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 20 20"><path d="M3 4.500a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3.500v-3.500H4a1 1 0 0 1-1-1zM6.500 7.500h7M6.500 10h4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v9.500M6 8.800l4 3.900 4-3.900M3.500 14v2.500h13V14"/></symbol>
+  <symbol id="i-save" viewBox="0 0 20 20"><path d="M3.500 4.500a1 1 0 0 1 1-1h9l3 3v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zM6.500 3.500v4h6v-4M6.500 16.500v-5h7v5"/></symbol>
+  <symbol id="i-find" viewBox="0 0 20 20"><path d="M8.800 14.100a5.300 5.300 0 1 0 0-10.600 5.300 5.300 0 0 0 0 10.600zM12.700 12.700l4 4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 20 20"><path d="M4 10.500l4 4 8-9"/></symbol>
+  <symbol id="i-link" viewBox="0 0 20 20"><path d="M2.500 6C8 6 7 14 10 14s2-8 7.500-8"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 20 20"><path d="M7 6.500h8.500v10H7zM4.500 13.500v-10H12"/></symbol>
+</defs></svg>
+
+<script src="lib/motion.js"></script>
+<script src="lib/xlsx-lite.js"></script>
+<script src="core.js"></script>
+<script src="thread.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
