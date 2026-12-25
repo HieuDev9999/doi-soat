@@ -4,6 +4,12 @@ So sao kê ngân hàng với danh sách đơn hàng, ngay trên máy bạn: đơ
 
 Dành cho người bán hàng nhỏ đang dò chuyển khoản bằng mắt.
 
+![Sao kê mẫu bên trái, đơn hàng mẫu bên phải](docs/man-hinh.jpg)
+
+Trên điện thoại:
+
+<img src="docs/dien-thoai.jpg" width="300" alt="Trên điện thoại">
+
 ## Làm được gì
 
 - Đọc file `.xlsx`, `.csv` hoặc bảng bạn chép rồi dán vào. Tự tìm dòng tiêu đề, cột ngày, tiền vào, tiền ra, nội dung. Đoán sai thì bạn chọn lại cột, lần sau gặp mẫu file đó sẽ nhớ.
